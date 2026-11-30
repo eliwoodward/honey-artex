@@ -1,0 +1,9 @@
+# Only sensor/ is copied into the image. Keep secrets and captured data out of
+# the build context too.
+.git
+.env
+logs/
+*.jsonl
+*.jsonl.*
+example-loot/loot.env
+tools/

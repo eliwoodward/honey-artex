@@ -1,0 +1,53 @@
+# docker compose up -d --build
+#
+# Listens on 127.0.0.1:8787 by default so you can try it safely. To expose it
+# as a real honeypot, set HP_BIND=0.0.0.0 in .env (read SAFETY in README.md first).
+
+services:
+  artex:
+    build: .
+    image: artex-honeypot:local
+    restart: unless-stopped
+    ports:
+      - "${HP_BIND:-127.0.0.1}:${HP_PORT:-8787}:8787"
+    environment:
+      HP_AUTH_MODE: "${HP_AUTH_MODE:-password}"
+      HP_USERNAME: "${HP_USERNAME:-ARTEX}"
+      HP_PASSWORDS: "${HP_PASSWORDS:-artex123456}"
+      HP_VERSION: "${HP_VERSION:-0.3.11}"
+      HP_TITLE: "${HP_TITLE:-ARTEX | 自主渗透测试平台}"
+      HP_TASK_FAIL_SECONDS: "${HP_TASK_FAIL_SECONDS:-60}"
+      HP_LOG_BODY_MAX: "${HP_LOG_BODY_MAX:-16384}"
+      HP_LOG_STDOUT: "${HP_LOG_STDOUT:-true}"
+      HP_IGNORE_IPS: "${HP_IGNORE_IPS:-}"
+      HP_TRUST_PROXY: "${HP_TRUST_PROXY:-false}"
+      HP_LOOT_FILE: "${HP_LOOT_FILE:-}"
+    volumes:
+      - artex-logs:/logs
+      - ./example-loot:/loot:ro
+    # Hardening: no root, no capabilities, nothing writable but /logs.
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 192m
+    cpus: 0.50
+    pids_limit: 64
+    networks: [honeynet]
+    logging:
+      driver: json-file
+      options: {max-size: "20m", max-file: "5"}
+
+networks:
+  honeynet:
+    driver: bridge
+    driver_opts:
+      # No NAT for traffic leaving the container: inbound connections to the
+      # published port still work, outbound connections go nowhere.
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+      # A fixed bridge name, so the host egress rule in README.md ("Safety")
+      # can refer to it.
+      com.docker.network.bridge.name: "br-honeynet"
+
+volumes:
+  artex-logs: {}

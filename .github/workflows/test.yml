@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sensor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - run: go vet ./...
+      - run: go test ./...
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image (runs the tests again inside the build)
+        run: docker build -t artex-honeypot:ci .
+      - name: Start it and run the smoke test
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/api/health && break; sleep 1; done
+          python3 tools/smoke.py --compose
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-log-prefix artex | tail -n 200

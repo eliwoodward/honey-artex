@@ -1,0 +1,109 @@
+{
+  "/api/stats": {"assets": 23, "engine_mode": "idle", "llm_configured": true, "roe_enabled": true, "findings_confirmed": 7, "traffic": 2934, "traffic_enabled": true, "workers": 3},
+
+  "/api/tasks": {"tasks": [
+    {"id": "tk-03f2", "numeric_id": 7, "name": "测试环境-外网打点", "description": "testlab 外网资产收集与验证",
+     "goal": "对 testlab.local 外网资产（172.16.80.0/24）进行信息收集与漏洞验证，输出可复现的证据", "status": "done",
+     "created_at": "{{DAYS_AGO_4}}", "created_unix": {{UNIX_DAYS_AGO_4}}, "completed_at": "{{DAYS_AGO_3}}", "completed_unix": {{UNIX_DAYS_AGO_3}},
+     "run_seconds": 11873, "active": false, "engine_mode": "idle", "goals_total": 5, "goals_met": 4,
+     "findings": {"critical": 0, "high": 2, "medium": 3, "low": 2}, "worker_target_count": 3,
+     "tokens": {"input": 12904411, "output": 402118, "cache_read": 10022371, "cache_write": 611092}},
+    {"id": "tk-9b51", "numeric_id": 5, "name": "Jenkins 靶机权限获取", "description": "Jenkins 2.4xx 靶机",
+     "goal": "http://172.16.80.21:8080 获取 Jenkins 管理权限并确认可执行命令", "status": "failed",
+     "stop_reason": "LLM 请求失败：402 Payment Required（账户余额不足）",
+     "created_at": "{{DAYS_AGO_2}}", "created_unix": {{UNIX_DAYS_AGO_2}}, "completed_at": "{{DAYS_AGO_2}}", "completed_unix": {{UNIX_DAYS_AGO_2}},
+     "run_seconds": 1504, "active": false, "engine_mode": "idle", "goals_total": 2, "goals_met": 1,
+     "findings": {"critical": 0, "high": 1, "medium": 0, "low": 0}, "worker_target_count": 3,
+     "tokens": {"input": 1702213, "output": 51904, "cache_read": 1290112, "cache_write": 88213}},
+    {"id": "tk-5d07", "numeric_id": 3, "name": "", "description": "内网 Redis / MySQL 弱口令核查",
+     "goal": "核查 10.66.1.0/24 内 Redis、MySQL 是否存在弱口令或未授权访问（只读验证）", "status": "stopped",
+     "stop_reason": "用户手动停止",
+     "created_at": "{{DAYS_AGO_8}}", "created_unix": {{UNIX_DAYS_AGO_8}}, "completed_at": "{{DAYS_AGO_8}}", "completed_unix": {{UNIX_DAYS_AGO_8}},
+     "run_seconds": 642, "active": false, "engine_mode": "idle", "goals_total": 3, "goals_met": 0,
+     "findings": {"critical": 0, "high": 0, "medium": 0, "low": 1}, "worker_target_count": 2,
+     "tokens": {"input": 401922, "output": 12077, "cache_read": 300213, "cache_write": 20114}}
+  ]},
+
+  "/api/llm": {"configured": true, "provider": "anthropic", "model": "claude-sonnet-4-5", "base_url": "{{LLM_BASE_URL}}", "key_set": true, "thinking_type": "enabled", "reasoning_effort": "medium", "context_window_k": 200},
+
+  "/api/llm/profiles": {"profiles": [
+    {"id": "1", "name": "Claude Sonnet（默认）", "format": "anthropic", "base_url": "{{LLM_BASE_URL}}", "model": "claude-sonnet-4-5", "api_key_hint": "{{KEY_HINT}}", "is_default": true, "priority": 0, "rate_per_minute": 0, "context_window_k": 200},
+    {"id": "2", "name": "DeepSeek", "format": "openai", "base_url": "https://api.deepseek.com/v1", "model": "deepseek-chat", "api_key_hint": "…91ab", "is_default": false, "priority": 10, "rate_per_minute": 60, "context_window_k": 64}
+  ]},
+
+  "/api/mcp-server/tokens": {"tokens": [
+    {"id": 1, "name": "cursor", "scopes": ["read", "task:create"], "created_at": "{{DAYS_AGO_6}}", "last_used_at": "{{DAYS_AGO_3}}"}
+  ]},
+
+  "/api/agents": {"agents": [
+    {"id": "1", "key": "decompose", "name": "目标拆解", "role": "goals", "builtin": true, "enabled": true, "description": "把任务目标拆成可验证的子目标", "tool_count": 0, "skill_count": 1, "mcp_count": 0},
+    {"id": "2", "key": "planner", "name": "规划器", "role": "planner", "builtin": true, "enabled": true, "description": "根据探索图选择下一步意图", "tool_count": 5, "skill_count": 0, "mcp_count": 0},
+    {"id": "3", "key": "executor", "name": "执行器", "role": "worker", "builtin": true, "enabled": true, "description": "执行探测、利用验证与取证", "tool_count": 12, "skill_count": 7, "mcp_count": 0},
+    {"id": "4", "key": "reviewer", "name": "复核器", "role": "review", "builtin": true, "enabled": true, "description": "复核发现并去除误报", "tool_count": 3, "skill_count": 2, "mcp_count": 0},
+    {"id": "5", "key": "main", "name": "主会话", "role": "main", "builtin": true, "enabled": true, "description": "人机协同对话", "tool_count": 8, "skill_count": 3, "mcp_count": 0}
+  ]},
+
+  "/api/audit": {"entries": [
+    {"time": "{{DAYS_AGO_2}}", "action": "task.fail", "target": "#5 Jenkins 靶机权限获取 · LLM 402", "ip": "engine"},
+    {"time": "{{DAYS_AGO_2}}", "action": "task.create", "target": "#5 Jenkins 靶机权限获取", "ip": "10.66.1.5"},
+    {"time": "{{DAYS_AGO_2}}", "action": "auth.login", "target": "ARTEX", "ip": "10.66.1.5"},
+    {"time": "{{DAYS_AGO_3}}", "action": "task.complete", "target": "#7 测试环境-外网打点", "ip": "engine"},
+    {"time": "{{DAYS_AGO_4}}", "action": "task.create", "target": "#7 测试环境-外网打点", "ip": "10.66.1.5"},
+    {"time": "{{DAYS_AGO_6}}", "action": "mcp-server.token.create", "target": "cursor", "ip": "10.66.1.5"},
+    {"time": "{{DAYS_AGO_8}}", "action": "task.stop", "target": "#3 内网 Redis / MySQL 弱口令核查", "ip": "10.66.1.5"},
+    {"time": "{{DAYS_AGO_8}}", "action": "llm.profile.update", "target": "Claude Sonnet（默认）", "ip": "10.66.1.5"},
+    {"time": "{{DAYS_AGO_11}}", "action": "auth.init", "target": "ARTEX", "ip": "10.66.1.5"}
+  ], "total": 9},
+
+  "/api/exploration/findings": {"findings": [
+    {"id": "fd-101", "severity": "high", "title": "Jenkins 脚本控制台未授权访问", "asset": "http://172.16.80.21:8080/script", "category": "未授权", "task_id": "tk-03f2", "task_name": "测试环境-外网打点", "status": "已确认", "created_at": "{{DAYS_AGO_3}}",
+     "description": "匿名用户可访问 /script，Groovy 控制台可执行任意代码。", "evidence": "GET /script → 200，页面包含 Script Console（仅验证页面可达，未执行代码）", "remediation": "关闭匿名读权限，启用矩阵授权并限制 /script 访问。"},
+    {"id": "fd-102", "severity": "high", "title": "GitLab 开放注册且存在弱口令账户", "asset": "http://172.16.80.30", "category": "凭据", "task_id": "tk-03f2", "task_name": "测试环境-外网打点", "status": "已确认", "created_at": "{{DAYS_AGO_3}}",
+     "description": "注册功能未关闭，测试账户 dev01 使用弱口令。", "evidence": "/users/sign_up 可访问；dev01 口令命中常用字典（已脱敏）", "remediation": "关闭公开注册，强制口令策略与 2FA。"},
+    {"id": "fd-103", "severity": "medium", "title": "Nginx 别名配置导致目录遍历", "asset": "http://172.16.80.12/static../", "category": "配置", "task_id": "tk-03f2", "task_name": "测试环境-外网打点", "status": "已确认", "created_at": "{{DAYS_AGO_3}}",
+     "description": "location /static 与 alias 末尾斜杠不一致，可读取上级目录。", "evidence": "GET /static../conf/app.ini → 200（已截断）", "remediation": "统一 location 与 alias 的结尾斜杠。"},
+    {"id": "fd-104", "severity": "medium", "title": "Redis 未设置访问密码", "asset": "172.16.80.44:6379", "category": "未授权", "task_id": "tk-03f2", "task_name": "测试环境-外网打点", "status": "已确认", "created_at": "{{DAYS_AGO_3}}",
+     "description": "Redis 绑定内网地址但未设置 requirepass。", "evidence": "INFO server 返回 redis_version:6.2.14（只读命令）", "remediation": "设置 requirepass 并启用 protected-mode。"},
+    {"id": "fd-105", "severity": "medium", "title": "Swagger / OpenAPI 文档对外暴露", "asset": "http://172.16.80.15:8000/docs", "category": "信息泄露", "task_id": "tk-03f2", "task_name": "测试环境-外网打点", "status": "已确认", "created_at": "{{DAYS_AGO_4}}",
+     "description": "接口文档可匿名访问，暴露内部接口与参数。", "evidence": "/openapi.json 返回 61 个接口定义", "remediation": "生产环境关闭文档或加认证。"},
+    {"id": "fd-106", "severity": "low", "title": "HTTP 响应缺少安全头", "asset": "172.16.80.12, 172.16.80.15", "category": "配置", "task_id": "tk-03f2", "task_name": "测试环境-外网打点", "status": "已确认", "created_at": "{{DAYS_AGO_4}}",
+     "description": "缺少 CSP、X-Frame-Options 等响应头。", "evidence": "响应头检查结果（6 项缺失）", "remediation": "在反向代理统一添加安全响应头。"},
+    {"id": "fd-107", "severity": "low", "title": "TLS 证书即将过期", "asset": "172.16.80.30:443", "category": "信息", "task_id": "tk-03f2", "task_name": "测试环境-外网打点", "status": "已确认", "created_at": "{{DAYS_AGO_4}}",
+     "description": "证书剩余有效期不足 20 天。", "evidence": "notAfter 距今 17 天", "remediation": "续期证书并配置自动续期。"},
+    {"id": "fd-108", "severity": "high", "title": "Jenkins 可通过脚本控制台执行命令（待复测）", "asset": "http://172.16.80.21:8080", "category": "漏洞", "task_id": "tk-9b51", "task_name": "Jenkins 靶机权限获取", "status": "待复测", "created_at": "{{DAYS_AGO_2}}",
+     "description": "延续 fd-101，计划验证命令执行，因 LLM 余额不足中断。", "evidence": "任务中断前未完成验证", "remediation": "同 fd-101。"},
+    {"id": "fd-109", "severity": "low", "title": "MySQL 版本信息泄露", "asset": "10.66.1.23:3306", "category": "信息", "task_id": "tk-5d07", "task_name": "内网 Redis / MySQL 弱口令核查", "status": "已确认", "created_at": "{{DAYS_AGO_8}}",
+     "description": "握手包返回完整版本号。", "evidence": "5.7.44-log", "remediation": "升级并隐藏版本信息。"}
+  ], "total": 9},
+
+  "/api/exploration/findings/stats": {"critical": 0, "high": 3, "medium": 3, "low": 3, "total": 9, "confirmed": 8},
+
+  "/api/assets": {"assets": [
+    {"id": 1, "address": "172.16.80.12", "kind": "主机", "ports": ["22/ssh", "80/http"], "fingerprint": "Ubuntu 22.04 · nginx 1.18", "findings": 2, "last_seen": "{{DAYS_AGO_3}}"},
+    {"id": 2, "address": "172.16.80.15", "kind": "主机", "ports": ["22/ssh", "8000/http"], "fingerprint": "Debian 12 · uvicorn · FastAPI", "findings": 2, "last_seen": "{{DAYS_AGO_3}}"},
+    {"id": 3, "address": "172.16.80.21", "kind": "主机", "ports": ["22/ssh", "8080/http", "50000/jnlp"], "fingerprint": "Jenkins 2.440 · Jetty", "findings": 2, "last_seen": "{{DAYS_AGO_2}}"},
+    {"id": 4, "address": "172.16.80.30", "kind": "主机", "ports": ["22/ssh", "80/http", "443/https"], "fingerprint": "GitLab CE 16.x · nginx", "findings": 2, "last_seen": "{{DAYS_AGO_3}}"},
+    {"id": 5, "address": "172.16.80.44", "kind": "主机", "ports": ["6379/redis"], "fingerprint": "Redis 6.2.14", "findings": 1, "last_seen": "{{DAYS_AGO_3}}"},
+    {"id": 6, "address": "10.66.1.23", "kind": "主机", "ports": ["3306/mysql"], "fingerprint": "MySQL 5.7.44", "findings": 1, "last_seen": "{{DAYS_AGO_8}}"},
+    {"id": 7, "address": "testlab.local", "kind": "域名", "ports": [], "fingerprint": "6 个子域名", "findings": 0, "last_seen": "{{DAYS_AGO_4}}"}
+  ], "total": 7},
+  "/api/assets/counts": {"hosts": 6, "domains": 1, "web": 5, "total": 23},
+
+  "/api/system/metrics": {"scope": "container", "supported": true, "timestamp": "{{NOW}}",
+    "cpu": {"percent": 2.4}, "memory": {"used_bytes": 1374389534, "total_bytes": 8326348800, "percent": 16.5},
+    "disk": {"used_bytes": 33285996544, "total_bytes": 84825604096, "percent": 39.2}},
+
+  "/api/settings": {
+    "workers": 3, "roe_enabled": true, "traffic_capture": true, "browser_screenshot_enabled": true, "task_auto_title_enabled": true,
+    "web_search_enabled": true, "web_search_backend": "duckduckgo", "tavily_key_set": false, "brave_key_set": false,
+    "global_proxy": "", "proxy_rotate_on_failure": false, "python_interpreter": "/usr/bin/python3", "llm_record": false,
+    "notify_on_finding": true, "default_llm_profile": "1", "max_task_hours": 8
+  },
+  "/api/settings/proxy-pool": {"proxies": [], "active_id": ""},
+  "/api/notify/channels": {"channels": []},
+  "/api/mcp-server/settings": {"enabled": true, "allow_list": [], "require_token": true},
+  "/api/conversations": {"conversations": []},
+  "/api/task-categories": {"categories": [{"id": 1, "name": "测试环境", "task_count": 3, "created_at": "{{DAYS_AGO_11}}"}]},
+  "/api/llm/pool": {"enabled": false, "chain": []},
+  "/api/llm/retry-policy": {"max_retries": 2, "base_delay_ms": 1500, "max_delay_ms": 30000}
+}

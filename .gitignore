@@ -1,0 +1,8 @@
+.env
+logs/
+*.jsonl
+*.jsonl.*
+state.json
+issued.txt
+example-loot/loot.env
+__pycache__/
