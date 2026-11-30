@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/banner.webp" alt="honey-artex: a decoy AI pentest console that logs what attackers do" width="100%"></p>
+
 # artex-honeypot
 
 A small research honeypot that imitates an exposed **ARTEX** web console. ARTEX is an AI-driven
